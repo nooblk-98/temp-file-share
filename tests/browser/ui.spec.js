@@ -13,7 +13,9 @@ test('real multi-file upload waits for cooldown, downloads match, and clear upda
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
+  await expect(page.locator('[data-upload-empty]')).toBeVisible();
   await choose(page, ['readme-demo.txt', 'second-demo.txt']);
+  await expect(page.locator('[data-upload-empty]')).toBeHidden();
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await expect(page.locator('[data-upload-status]')).toHaveText('Uploads complete.', { timeout: 10000 });
   const links = page.locator('.upload-link');
