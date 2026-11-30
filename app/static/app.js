@@ -1,6 +1,6 @@
 document.querySelectorAll('[data-copy]').forEach((btn) => {
     btn.addEventListener('click', async () => {
-        const code = btn.parentElement.querySelector('code').innerText;
+        const code = btn.closest('.code-block')?.querySelector('code')?.innerText ?? '';
         try {
             await navigator.clipboard.writeText(code);
             btn.textContent = 'Copied';
@@ -19,28 +19,22 @@ const sunIcon = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><
 const moonIcon = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true"><path d="M12.74 2.05a9 9 0 1 0 9.21 11.21A8 8 0 0 1 12.74 2.05z"></path></svg>';
 
 const applyTheme = (theme) => {
-    document.body.dataset.theme = theme;
+    document.documentElement.dataset.theme = theme;
     const isDark = theme === 'dark';
     if (themeToggle) themeToggle.setAttribute('aria-pressed', String(isDark));
     if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
     if (themeIcon) themeIcon.innerHTML = isDark ? moonIcon : sunIcon;
 };
 
-const initTheme = () => {
-    const stored = localStorage.getItem('theme');
-    if (stored === 'dark' || stored === 'light') {
-        applyTheme(stored);
-        return;
-    }
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
-};
+const currentTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+const initTheme = () => applyTheme(currentTheme());
 
 initTheme();
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-        const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
         localStorage.setItem('theme', next);
         applyTheme(next);
     });
@@ -52,6 +46,7 @@ const pickBtn = document.querySelector('[data-pick]');
 const uploadBtn = document.querySelector('[data-upload-btn]');
 const clearBtn = document.querySelector('[data-clear-btn]');
 const uploadList = document.querySelector('[data-upload-list]');
+const uploadEmpty = document.querySelector('[data-upload-empty]');
 const uploadStatus = document.querySelector('[data-upload-status]');
 const clearUploadsBtn = document.querySelector('[data-clear-uploads]');
 const clearUploadsStatus = document.querySelector('[data-clear-status]');
@@ -62,15 +57,17 @@ const maxUploadBytes = Number(document.querySelector('[data-max-upload-mb]')?.da
 
 const formatBytes = (bytes) => {
     if (!bytes) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB'];
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let value = bytes;
     let index = 0;
     while (value >= 1024 && index < units.length - 1) {
         value /= 1024;
         index += 1;
     }
-    return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[index]}`;
+    return `${value.toFixed(index === 0 || value >= 10 ? 0 : 1)} ${units[index]}`;
 };
+
+const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 const setStatus = (text, isError = false) => {
     if (!uploadStatus) return;
@@ -89,6 +86,7 @@ const updateControls = () => {
 const renderUploads = () => {
     if (!uploadList) return;
     uploadList.innerHTML = '';
+    if (uploadEmpty) uploadEmpty.hidden = uploadItems.length > 0;
     uploadItems.forEach((item) => {
         const wrapper = document.createElement('div');
         wrapper.className = `upload-item${item.error ? ' is-error' : ''}`;
@@ -172,7 +170,7 @@ const addFiles = (fileList) => {
             link: ''
         });
     });
-    setStatus(`${files.length} file(s) added.`);
+    setStatus(`${plural(files.length, 'file')} added.`);
     renderUploads();
 };
 
@@ -261,7 +259,7 @@ const uploadQueue = async () => {
 
     isUploading = false;
     const failed = uploadItems.filter((item) => item.error).length;
-    setStatus(failed ? `${failed} file(s) failed. Retry uploads or remove oversized files.` : 'Uploads complete.', failed);
+    setStatus(failed ? `${plural(failed, 'file')} failed. Retry uploads or remove oversized files.` : 'Uploads complete.', failed);
     updateControls();
 };
 
@@ -308,9 +306,8 @@ if (clearBtn) {
     clearBtn.addEventListener('click', () => {
         if (isUploading) return;
         uploadItems.length = 0;
-        uploadList.innerHTML = '';
+        renderUploads();
         setStatus('Upload list cleared.');
-        updateControls();
     });
 }
 
@@ -330,7 +327,9 @@ if (clearUploadsBtn) {
             if (clearUploadsStatus) {
                 clearUploadsStatus.textContent = text || 'Uploads cleared.';
                 const tableBody = document.querySelector('.recent-table tbody');
-                if (tableBody) tableBody.innerHTML = '<tr><td colspan="4">No uploads from your IP yet.</td></tr>';
+                if (tableBody) {
+                    tableBody.innerHTML = '<tr class="empty-row"><td colspan="4"><div class="empty-state"><strong>No uploads from your IP yet.</strong><span>Files you upload from this network will appear here.</span></div></td></tr>';
+                }
             }
         } catch (error) {
             if (clearUploadsStatus) {

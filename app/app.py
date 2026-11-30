@@ -75,6 +75,17 @@ def clean_display_name(filename: str) -> str:
     return filename
 
 
+def format_size(num_bytes: float) -> str:
+    value = float(num_bytes)
+    units = ("B", "KB", "MB", "GB")
+    for unit in units:
+        if value < 1024:
+            precision = 0 if unit == "B" or value >= 10 else 1
+            return f"{value:.{precision}f} {unit}"
+        value /= 1024
+    return f"{value:.1f} TB"
+
+
 def get_public_base_url(handler: http.server.BaseHTTPRequestHandler, config: Config) -> str:
     if config.public_base_url:
         return config.public_base_url.rstrip("/")
@@ -236,7 +247,7 @@ def make_handler(
             response = (
                 f"{public_download}\n"
                 f"Your IP: {client_ip}\n"
-                f"File size: {file_size / 1024**2:.2f} MB\n"
+                f"File size: {format_size(file_size)}\n"
                 f"Expires: {expire_str}\n"
                 f"Disk space left: {disk_free / 1024**3:.2f} GB\n"
                 f"Allocated space remaining: {allocated_remaining / 1024**3:.2f} GB\n"
@@ -320,7 +331,7 @@ def make_handler(
 
             elif self.path.startswith("/static/"):
                 rel_path = self.path[len("/static/") :]
-                if rel_path not in ("styles.css", "app.js"):
+                if rel_path not in ("styles.css", "app.js", "theme.js"):
                     self.send_error(404)
                     return
                 file_path = os.path.join(static_dir, rel_path)
@@ -367,7 +378,13 @@ def make_handler(
             entries = [e for e in entries if time.time() - e.time <= max_age_seconds]
             entries.sort(key=lambda e: e.time, reverse=True)
             if not entries:
-                return '<tr><td colspan="4">No uploads from your IP yet.</td></tr>'
+                return (
+                    '<tr class="empty-row"><td colspan="4">'
+                    '<div class="empty-state">'
+                    "<strong>No uploads from your IP yet.</strong>"
+                    "<span>Files you upload from this network will appear here.</span>"
+                    "</div></td></tr>"
+                )
             items = []
             for entry in entries:
                 display = escape(clean_display_name(entry.filename))
@@ -378,7 +395,7 @@ def make_handler(
                 )
                 items.append(
                     f'<tr><td><a href="{url}">{display}</a></td>'
-                    f"<td>{entry.size / 1024**2:.2f} MB</td>"
+                    f"<td>{format_size(entry.size)}</td>"
                     f"<td>{uploaded}</td><td>{expires}</td></tr>"
                 )
             return "".join(items)

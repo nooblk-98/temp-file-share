@@ -13,7 +13,9 @@ test('real multi-file upload waits for cooldown, downloads match, and clear upda
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
   await page.goto('/');
+  await expect(page.locator('[data-upload-empty]')).toBeVisible();
   await choose(page, ['readme-demo.txt', 'second-demo.txt']);
+  await expect(page.locator('[data-upload-empty]')).toBeHidden();
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
   await expect(page.locator('[data-upload-status]')).toHaveText('Uploads complete.', { timeout: 10000 });
   const links = page.locator('.upload-link');
@@ -36,7 +38,7 @@ test('failed uploads stay failed and do not report success', async ({ page }) =>
   await page.goto('/');
   await choose(page, ['quota-test.txt']);
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
-  await expect(page.locator('[data-upload-status]')).toContainText('1 file(s) failed');
+  await expect(page.locator('[data-upload-status]')).toContainText('1 file failed');
   await expect(page.locator('.upload-item')).toHaveClass(/is-error/);
   await expect(page.locator('.upload-link')).toHaveCount(0);
 });
@@ -48,9 +50,9 @@ test('oversized file is rejected before upload; theme is keyboard accessible and
   const theme = page.locator('[data-theme-toggle]');
   await theme.focus();
   await page.keyboard.press('Enter');
-  const next = await page.locator('body').getAttribute('data-theme');
+  const next = await page.locator('html').getAttribute('data-theme');
   await page.reload();
-  await expect(page.locator('body')).toHaveAttribute('data-theme', next);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', next);
 });
 
 test('both themes fit five widths with empty and long-name populated states', async ({ page, request }) => {

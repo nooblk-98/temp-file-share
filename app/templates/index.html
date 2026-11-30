@@ -6,6 +6,7 @@
     <title>File Upload Service</title>
     <meta name="description" content="Fast and simple file sharing with terminal and web uploads, direct download links, and automatic file expiry.">
     <meta name="robots" content="index,follow">
+    <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="{base_url}/">
     <meta property="og:type" content="website">
     <meta property="og:title" content="File Upload Service">
@@ -17,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/static/theme.js"></script>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -38,66 +40,104 @@
         </div>
     </div>
 
-    <h2>Web Upload</h2>
-    <div class="upload-panel" data-max-upload-mb="{max_upload_mb}">
-        <div class="drop-zone" data-drop-zone>
-            <div class="drop-header">
-                <div>
-                    <div class="drop-title">Drag &amp; drop files here</div>
-                    <div class="drop-subtext">or use Browse files to choose a file</div>
-                </div>
-                <button type="button" class="pick-btn" data-pick aria-label="Browse files">
-                    <span class="pick-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
-                            <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zm2.92 2.83H5v-.92l8.06-8.06.92.92-8.06 8.06zM20.71 7.04a1.003 1.003 0 0 0 0-1.42L18.37 3.29a1.003 1.003 0 0 0-1.42 0l-1.83 1.83 3.75 3.75 1.84-1.83z"></path>
-                        </svg>
-                    </span>
-                </button>
-                <input id="fileInput" class="file-input" type="file" multiple>
+    <section class="upload-panel" data-max-upload-mb="{max_upload_mb}">
+        <div class="section-head">
+            <div>
+                <h2>Web Upload</h2>
+                <p>Drop files or browse. Uploads are tied to your IP and expire automatically.</p>
             </div>
         </div>
-        <div class="upload-limits">
-            <div><strong>Per-IP limit:</strong> {ip_limit_gb:.2f} GB</div>
-            <div><strong>Max file:</strong> {max_upload_mb} MB</div>
-            <div><strong>File expiry:</strong> {max_age_hours} hours</div>
+        <div class="drop-zone" data-drop-zone>
+            <span class="drop-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="M9 16h6v-6h4l-7-7-7 7h4v6zm-4 2h14v2H5v-2z"></path>
+                </svg>
+            </span>
+            <div class="drop-copy">
+                <div class="drop-title">Drag &amp; drop files here</div>
+                <div class="drop-subtext">or choose one or more files from your device</div>
+            </div>
+            <button type="button" class="pick-btn" data-pick>
+                <svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
+                    <path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2z"></path>
+                </svg>
+                <span>Browse files</span>
+            </button>
+            <input id="fileInput" class="file-input" type="file" multiple>
         </div>
+        <ul class="limit-chips">
+            <li><span class="limit-label">Per-IP limit</span><span class="limit-value">{ip_limit_gb:.2f} GB</span></li>
+            <li><span class="limit-label">Max file</span><span class="limit-value">{max_upload_mb} MB</span></li>
+            <li><span class="limit-label">File expiry</span><span class="limit-value">{max_age_hours} hours</span></li>
+        </ul>
         <div class="ip-usage">
             <div class="ip-usage-header">
-                <span><strong>Your IP usage:</strong> {ip_used_gb:.2f} GB / {ip_limit_gb:.2f} GB</span>
-                <span>{ip_percentage:.0f}%</span>
+                <span class="ip-usage-label">Your IP usage</span>
+                <span class="ip-usage-value">{ip_used_gb:.2f} GB of {ip_limit_gb:.2f} GB</span>
+                <span class="ip-usage-percent">{ip_percentage:.0f}%</span>
             </div>
-            <div class="storage-bar ip-usage-bar">
+            <div class="storage-bar ip-usage-bar" role="progressbar" aria-label="Your IP storage usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{ip_percentage:.0f}">
                 <div class="storage-used" style="width: {ip_percentage:.1f}%;"></div>
             </div>
         </div>
         <div class="upload-actions">
             <button type="button" class="upload-btn" data-upload-btn disabled>Upload</button>
-            <button type="button" class="clear-btn" data-clear-btn disabled>Clear</button>
+            <button type="button" class="clear-btn" data-clear-btn disabled>Clear list</button>
+        </div>
+        <div class="upload-empty" data-upload-empty>
+            <p>No files selected yet. Drop files above or use <strong>Browse files</strong>.</p>
         </div>
         <div class="upload-list" data-upload-list></div>
         <div class="upload-status" data-upload-status role="status" aria-live="polite"></div>
-    </div>
+    </section>
 
-    <h2>Quick Start (Linux/macOS)</h2>
-    <p>One line install + upload:</p>
-    <div class="code-block">
-        <button class="copy-btn" data-copy>Copy</button>
-        <pre><code>curl -fsS {public_base_url}/upload.sh -o upload.sh
+    <section class="section-card">
+        <div class="section-head">
+            <div>
+                <h2>Command Line</h2>
+                <p>Upload or clear files from Linux and macOS without opening a browser.</p>
+            </div>
+        </div>
+        <div class="command">
+            <h3>Quick Start (Linux/macOS)</h3>
+            <p>One line install + upload:</p>
+            <div class="code-block">
+                <div class="code-head">
+                    <span>Terminal</span>
+                    <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code>curl -fsS {public_base_url}/upload.sh -o upload.sh
 bash upload.sh filename.zip folder/</code></pre>
-    </div>
+            </div>
+        </div>
+        <div class="command">
+            <h3>Clear Your Files (Same IP)</h3>
+            <p>Delete everything you uploaded from your current IP (one line):</p>
+            <div class="code-block">
+                <div class="code-head">
+                    <span>Terminal</span>
+                    <button class="copy-btn" type="button" data-copy>Copy</button>
+                </div>
+                <pre><code>BACKEND_URL={public_base_url} bash upload.sh --clear</code></pre>
+            </div>
+        </div>
+    </section>
 
-    <h3>Clear Your Files (Same IP)</h3>
-    <p>Delete everything you uploaded from your current IP (one line):</p>
-    <div class="code-block">
-        <button class="copy-btn" data-copy>Copy</button>
-        <pre><code>BACKEND_URL={public_base_url} bash upload.sh --clear</code></pre>
-    </div>
-
-    <h2>Storage Usage</h2>
-    <div class="storage-bar">
-        <div class="storage-used" style="width: {percentage:.1f}%;"></div>
-    </div>
-    <div class="storage-text">{used_gb:.2f} GB used of {total_gb:.2f} GB allocated ({percentage:.1f}%)</div>
+    <section class="section-card">
+        <div class="section-head">
+            <div>
+                <h2>Storage Usage</h2>
+                <p>{used_gb:.2f} GB used of {total_gb:.2f} GB allocated</p>
+            </div>
+        </div>
+        <div class="storage-bar" role="progressbar" aria-label="Total storage usage" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{percentage:.0f}">
+            <div class="storage-used" style="width: {percentage:.1f}%;"></div>
+        </div>
+        <div class="storage-meta">
+            <span>{percentage:.1f}% used</span>
+            <span>{used_gb:.2f} GB / {total_gb:.2f} GB</span>
+        </div>
+    </section>
 
     <footer>
         Created by <a href="https://github.com/nooblk-98" target="_blank">nooblk-98</a>
