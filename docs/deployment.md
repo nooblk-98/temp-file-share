@@ -21,10 +21,10 @@ docker compose up -d --pull always
 Stable tags at `ghcr.io/nooblk-98/temp-file-share`:
 
 - `live` and `latest`: latest successfully published stable release, never a branch push.
-- `2.2.0` and `v2.2.0`: a specific release's image.
+- `2.2.1` and `v2.2.1`: a specific release's image.
 - `@sha256:…`: a content-addressed manifest pin for exact reproduction.
 
-For version pinning, set `IMAGE_TAG=2.2.0` in `.env`. For a digest pin, use a small local override:
+For version pinning, set `IMAGE_TAG=2.2.1` in `.env`. For a digest pin, use a small local override:
 
 ```yaml
 # compose.pin.yaml
@@ -58,7 +58,7 @@ The default port, binding, URL, storage, and proxy trust use `DEV_HOST_PORT`, `D
 Clone a release/tag or the branch you intend to test. The source stack builds the same `app/Dockerfile` as CI and tags it locally; it does not download the application image from GHCR or require registry credentials.
 
 ```bash
-git clone --branch v2.2.0 https://github.com/nooblk-98/temp-file-share.git
+git clone --branch v2.2.1 https://github.com/nooblk-98/temp-file-share.git
 cd temp-file-share
 sudo install -d -o 10001 -g 10001 /opt/temp-file-share-source/uploads /opt/temp-file-share-source/data
 docker compose -f docker-compose.source.yaml up -d --build

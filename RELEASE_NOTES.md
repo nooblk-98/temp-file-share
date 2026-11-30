@@ -1,5 +1,25 @@
 # Release notes
 
+## v2.2.1 - 2026-11-30
+
+Browser UI polish and a development-stack safety fix.
+
+### Browser interface
+
+- Group the upload, command-line, and storage areas into consistent cards.
+- Replace the ambiguous pencil control with a labelled **Browse files** action, and add a composed empty queue state, limit chips, and accessible progress bars.
+- Apply the saved light/dark theme before first paint and honor reduced-motion preferences.
+- Show small files as bytes or KB instead of `0.00 MB` in the uploads table and upload response.
+- Refresh the README and `docs/ui-review` screenshots in both themes and at mobile width.
+
+### Development stack
+
+- Restore the loopback default host bind for `docker-compose.dev.yaml`, so the port mapping cannot expose the backend on all interfaces.
+
+### Upgrade from v2.2.0
+
+- No storage, metadata, API, or Compose migration is required. The stable stack keeps the same image tags, port, and volumes.
+
 ## v2.2.0 — GHCR image channels and deployment organization
 
 ### Container publishing
