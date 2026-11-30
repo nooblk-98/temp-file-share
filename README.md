@@ -93,7 +93,7 @@ The main Compose stack runs **`ghcr.io/nooblk-98/temp-file-share:live`**, built 
 On a fresh Linux host with Docker Compose, curl, and sudo available, deploy in one command:
 
 ```bash
-mkdir temp-file-share && cd temp-file-share && curl -fsSL https://raw.githubusercontent.com/nooblk-98/temp-file-share/v2.2.0/docker-compose.yaml -o docker-compose.yaml && printf '%s\n' 'PUBLIC_BASE_URL=http://localhost:34100' > .env && sudo install -d -o 10001 -g 10001 /opt/temp-file-share/uploads /opt/temp-file-share/data && docker compose up -d --pull always
+mkdir temp-file-share && cd temp-file-share && curl -fsSL https://raw.githubusercontent.com/nooblk-98/temp-file-share/v2.2.1/docker-compose.yaml -o docker-compose.yaml && printf '%s\n' 'PUBLIC_BASE_URL=http://localhost:34100' > .env && sudo install -d -o 10001 -g 10001 /opt/temp-file-share/uploads /opt/temp-file-share/data && docker compose up -d --pull always
 ```
 
 Open **http://localhost:34100** on that host. The fresh-install command creates a new working directory and persistent storage, saves the local URL, and starts the published image. It intentionally refuses to overwrite an existing `temp-file-share` directory.
@@ -110,7 +110,7 @@ The container uses uid/gid `10001:10001`, a read-only root filesystem, dropped c
 
 ### Update or pin a release
 
-The `live` and `latest` tags move only after a stable release passes checks and its multi-platform image passes the container smoke test. To pin a release instead, put `IMAGE_TAG=2.2.0` in `.env`; a manifest digest can be used for a content-addressed pin.
+The `live` and `latest` tags move only after a stable release passes checks and its multi-platform image passes the container smoke test. To pin a release instead, put `IMAGE_TAG=2.2.1` in `.env`; a manifest digest can be used for a content-addressed pin.
 
 ```bash
 docker compose up -d --pull always
@@ -125,7 +125,7 @@ Environment variables override `app/config.json`. Compose reads the variables in
 | Setting | Shipped default | Purpose |
 | --- | --- | --- |
 | `IMAGE_REPOSITORY` | `ghcr.io/nooblk-98/temp-file-share` | Published container repository |
-| `IMAGE_TAG` | `live` | Stable release channel, or a pinned version such as `2.2.0` |
+| `IMAGE_TAG` | `live` | Stable release channel, or a pinned version such as `2.2.1` |
 | `PUBLIC_BASE_URL` | `https://fs.app.itsnooblk.com` | Public origin used for links and the served upload client; change for your host |
 | `UPLOAD_DIR` | `uploads` | Stored files; relative to `app/` |
 | `FILES_DB` | `data/files_db.json` | JSON metadata; relative to `app/` |
