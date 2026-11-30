@@ -36,7 +36,7 @@ test('failed uploads stay failed and do not report success', async ({ page }) =>
   await page.goto('/');
   await choose(page, ['quota-test.txt']);
   await page.getByRole('button', { name: 'Upload', exact: true }).click();
-  await expect(page.locator('[data-upload-status]')).toContainText('1 file(s) failed');
+  await expect(page.locator('[data-upload-status]')).toContainText('1 file failed');
   await expect(page.locator('.upload-item')).toHaveClass(/is-error/);
   await expect(page.locator('.upload-link')).toHaveCount(0);
 });

@@ -6,6 +6,7 @@
     <title>Uploads - File Upload Service</title>
     <meta name="description" content="Manage files uploaded from your current IP address.">
     <meta name="robots" content="noindex,nofollow">
+    <meta name="color-scheme" content="light dark">
     <link rel="canonical" href="{base_url}/uploads">
     <meta property="og:type" content="website">
     <meta property="og:title" content="Uploads - File Upload Service">
@@ -17,6 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="/static/theme.js"></script>
     <link rel="stylesheet" href="/static/styles.css">
 </head>
 <body>
@@ -38,8 +40,8 @@
         </div>
     </div>
 
-    <div class="section-card">
-        <div class="section-header">
+    <section class="section-card">
+        <div class="section-head">
             <div>
                 <h2>Files from your IP</h2>
                 <p>Shared network? Others on the same public IP share this list and quota.</p>
@@ -48,21 +50,21 @@
         </div>
         <div class="upload-status" data-clear-status role="status" aria-live="polite"></div>
         <div class="table-scroll" role="region" aria-label="Your uploaded files" tabindex="0">
-        <table class="recent-table">
-            <thead>
-                <tr>
-                    <th>File</th>
-                    <th>Size</th>
-                    <th>Uploaded</th>
-                    <th>Expires</th>
-                </tr>
-            </thead>
-            <tbody>
-                {recent_uploads_html}
-            </tbody>
-        </table>
+            <table class="recent-table">
+                <thead>
+                    <tr>
+                        <th>File</th>
+                        <th>Size</th>
+                        <th>Uploaded</th>
+                        <th>Expires</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {recent_uploads_html}
+                </tbody>
+            </table>
         </div>
-    </div>
+    </section>
 
     <footer>
         Created by <a href="https://github.com/nooblk-98" target="_blank">nooblk-98</a>
