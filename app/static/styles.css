@@ -449,6 +449,10 @@ a:hover {
     color: var(--muted);
 }
 
+.upload-empty[hidden] {
+    display: none;
+}
+
 .upload-empty p {
     margin: 0;
     color: inherit;

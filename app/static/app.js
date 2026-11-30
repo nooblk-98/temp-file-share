@@ -20,28 +20,21 @@ const moonIcon = '<svg viewBox="0 0 24 24" focusable="false" aria-hidden="true">
 
 const applyTheme = (theme) => {
     document.documentElement.dataset.theme = theme;
-    document.body.dataset.theme = theme;
     const isDark = theme === 'dark';
     if (themeToggle) themeToggle.setAttribute('aria-pressed', String(isDark));
     if (themeLabel) themeLabel.textContent = isDark ? 'Dark' : 'Light';
     if (themeIcon) themeIcon.innerHTML = isDark ? moonIcon : sunIcon;
 };
 
-const initTheme = () => {
-    const stored = localStorage.getItem('theme');
-    if (stored === 'dark' || stored === 'light') {
-        applyTheme(stored);
-        return;
-    }
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    applyTheme(prefersDark ? 'dark' : 'light');
-};
+const currentTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
+
+const initTheme = () => applyTheme(currentTheme());
 
 initTheme();
 
 if (themeToggle) {
     themeToggle.addEventListener('click', () => {
-        const next = document.body.dataset.theme === 'dark' ? 'light' : 'dark';
+        const next = currentTheme() === 'dark' ? 'light' : 'dark';
         localStorage.setItem('theme', next);
         applyTheme(next);
     });
@@ -64,15 +57,17 @@ const maxUploadBytes = Number(document.querySelector('[data-max-upload-mb]')?.da
 
 const formatBytes = (bytes) => {
     if (!bytes) return '0 B';
-    const units = ['B', 'KB', 'MB', 'GB'];
+    const units = ['B', 'KB', 'MB', 'GB', 'TB'];
     let value = bytes;
     let index = 0;
     while (value >= 1024 && index < units.length - 1) {
         value /= 1024;
         index += 1;
     }
-    return `${value.toFixed(value >= 10 ? 0 : 1)} ${units[index]}`;
+    return `${value.toFixed(index === 0 || value >= 10 ? 0 : 1)} ${units[index]}`;
 };
+
+const plural = (count, noun) => `${count} ${noun}${count === 1 ? '' : 's'}`;
 
 const setStatus = (text, isError = false) => {
     if (!uploadStatus) return;
@@ -175,7 +170,7 @@ const addFiles = (fileList) => {
             link: ''
         });
     });
-    setStatus(`${files.length} file${files.length === 1 ? '' : 's'} added.`);
+    setStatus(`${plural(files.length, 'file')} added.`);
     renderUploads();
 };
 
@@ -264,7 +259,7 @@ const uploadQueue = async () => {
 
     isUploading = false;
     const failed = uploadItems.filter((item) => item.error).length;
-    setStatus(failed ? `${failed} file${failed === 1 ? '' : 's'} failed. Retry uploads or remove oversized files.` : 'Uploads complete.', failed);
+    setStatus(failed ? `${plural(failed, 'file')} failed. Retry uploads or remove oversized files.` : 'Uploads complete.', failed);
     updateControls();
 };
 

@@ -4,7 +4,7 @@ const path = require('node:path');
 const output = path.resolve(__dirname, '../../docs/ui-review');
 (async () => {
   const browser = await chromium.launch();
-  for (const [version, base] of [['before', process.env.BASELINE_URL || 'http://127.0.0.1:54000'], ['after', process.env.CURRENT_URL || 'http://127.0.0.1:54001']]) {
+  for (const [version, base] of [['before', process.env.BASELINE_URL || 'http://127.0.0.1:54000'], ['after', process.env.CURRENT_URL || 'http://127.0.0.1:54002']]) {
     for (const theme of ['light', 'dark']) {
       const context = await browser.newContext({ viewport: { width: 1440, height: 1100 }, colorScheme: theme });
       await context.addInitScript(theme => localStorage.setItem('theme', theme), theme);

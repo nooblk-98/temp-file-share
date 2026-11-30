@@ -48,9 +48,9 @@ test('oversized file is rejected before upload; theme is keyboard accessible and
   const theme = page.locator('[data-theme-toggle]');
   await theme.focus();
   await page.keyboard.press('Enter');
-  const next = await page.locator('body').getAttribute('data-theme');
+  const next = await page.locator('html').getAttribute('data-theme');
   await page.reload();
-  await expect(page.locator('body')).toHaveAttribute('data-theme', next);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', next);
 });
 
 test('both themes fit five widths with empty and long-name populated states', async ({ page, request }) => {

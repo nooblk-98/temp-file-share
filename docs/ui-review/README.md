@@ -39,7 +39,7 @@ The baseline uploads page publishes three records plus IP/country fields. The ch
 1. Run `git worktree add --detach /tmp/temp-file-share-baseline ba0470100f5bd81fb8a25cc4dee8174d2e5168bb`.
 2. Create separate disposable upload/data directories for each server. Seed matching JSON records using the unchanged `filename`, `size`, `time` schema and create matching synthetic files. Use a current shared timestamp so fixtures do not expire during capture.
 3. Start the baseline on port 54000 with Python 3.11/3.12, `GEO_IP_ENABLED=false`, absolute `UPLOAD_DIR`/`FILES_DB`, and `PUBLIC_BASE_URL=http://127.0.0.1:54000`.
-4. Start the changed code with installed requirements on port 54002 (`python tests/browser/serve.py` uses an isolated temporary store and `PUBLIC_BASE_URL=http://127.0.0.1:54002`).
+4. Start the changed code on port 54002 with the default upload limit: `MAX_UPLOAD_MB=1024 python tests/browser/serve.py` (the fixture server uses an isolated temporary store and `PUBLIC_BASE_URL=http://127.0.0.1:54002`).
 5. Run `npm ci --prefix tests/browser`, `npx --prefix tests/browser playwright install chromium`, then `node tests/browser/capture-screenshots.js`. `BASELINE_URL`/`CURRENT_URL` can override local origins.
 
 The README uses `*-rounded.svg` presentation wrappers to clip the original PNGs to rounded corners. The wrappers embed their source PNG so they render as standalone images on GitHub. The after captures were refreshed on 2026-11-30; the baseline images are unchanged.

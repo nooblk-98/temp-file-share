@@ -1,6 +1,7 @@
 """Isolated browser-test service; all files are synthetic and ephemeral."""
 
 import dataclasses
+import os
 import sys
 import tempfile
 from pathlib import Path
@@ -21,7 +22,7 @@ with tempfile.TemporaryDirectory() as root:
         public_base_url="http://127.0.0.1:54002",
         trusted_proxies=(),
         rate_limit_seconds=1,
-        max_upload_mb=1,
+        max_upload_mb=int(os.environ.get("MAX_UPLOAD_MB", "1")),
     )
     store = DiskFileStore(cfg.upload_dir, cfg.files_db)
     handler = make_handler(store, RateLimiter(1), load_templates(str(APP)), cfg, str(APP))
